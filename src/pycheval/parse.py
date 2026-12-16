@@ -831,9 +831,7 @@ class _TradeDelivery(NamedTuple):
 def _parse_delivery(parent: ET.Element) -> _TradeDelivery:
     el = parent.find(f"./{{{NS_RAM}}}ApplicableHeaderTradeDelivery")
     if el is None:
-        raise InvalidXMLError(
-            "ApplicableHeaderTradeDelivery element not found"
-        )
+        return _TradeDelivery(None, None, None, None)
     ship_to = _parse_trade_party_optional(
         el, f"./{{{NS_RAM}}}ShipToTradeParty", name_optional=True
     )

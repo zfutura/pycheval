@@ -650,6 +650,8 @@ def _generate_referenced_doc(
 
 
 def _generate_delivery(parent: ET.Element, invoice: MinimumInvoice) -> None:
+    # Since Factur-X 1.10, ram:ApplicableHeaderTradeDelivery is optional in all
+    # profiles. We still include it for backwards compatibility.
     delivery_el = ET.SubElement(parent, "ram:ApplicableHeaderTradeDelivery")
 
     if isinstance(invoice, BasicWLInvoice):

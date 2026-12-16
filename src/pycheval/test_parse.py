@@ -107,6 +107,45 @@ def test_parse_invoice(
 
 
 @pytest.mark.parametrize(
+    ("filename", "expected"),
+    [
+        ("MINIMUM_Rechnung.xml", minimum_rechnung),
+        ("BASIC-WL_Preceding_Invoice.xml", basic_wl_preceding_invoice),
+    ],
+)
+def test_parse_empty_header_trade_delivery(
+    filename: str, expected: Callable[[], MinimumInvoice]
+) -> None:
+    invoice = parse_xml(TEST_DATA_PATH / filename)
+    assert invoice == expected()
+
+
+@pytest.mark.parametrize(
+    ("filename", "expected"),
+    [
+        ("MINIMUM_Rechnung.xml", minimum_rechnung),
+        ("BASIC-WL_Preceding_Invoice.xml", basic_wl_preceding_invoice),
+    ],
+)
+def test_parse_missing_header_trade_delivery(
+    filename: str, expected: Callable[[], MinimumInvoice]
+) -> None:
+    root = ET.parse(TEST_DATA_PATH / filename).getroot()
+    transaction_el = root.find(
+        ".//ram:ApplicableHeaderTradeDelivery/..", namespaces={"ram": NS_RAM}
+    )
+    assert transaction_el is not None
+    delivery_el = transaction_el.find(
+        "./ram:ApplicableHeaderTradeDelivery", namespaces={"ram": NS_RAM}
+    )
+    assert delivery_el is not None
+    transaction_el.remove(delivery_el)
+
+    invoice = parse_xml(ET.tostring(root, encoding="unicode"))
+    assert invoice == expected()
+
+
+@pytest.mark.parametrize(
     "email", ["mailto:test@example.com", "test@example.com"]
 )
 def test_normalize_email(email: str) -> None:

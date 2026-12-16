@@ -4,6 +4,13 @@ PyCheval adheres to [semantic versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+
+- Support Factur-X 1.10/ZUGFeRD 2.6.
+- `ram:ApplicableHeaderTradeDelivery` is now optional in all profiles. Invoices
+  without this element can now be parsed. Generated invoices still include it
+  for compatibility with older Factur-X versions.
+
 ### Fixed
 
 - Raise a `PDFParseError` on some invalid PDFs.
