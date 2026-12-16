@@ -3,8 +3,9 @@ from pathlib import Path
 from xml.dom.minidom import Document, parseString
 
 from pypdf import PdfReader, PdfWriter
-from pypdf.generic import StreamObject
+from pypdf.generic import ArrayObject, StreamObject
 
+from .pdf_common import FileRelationship
 from .pdf_embed import embed_invoice_in_pdf
 from .test_data import en16931_einfach
 
@@ -82,3 +83,37 @@ def _schema_uris(xmp: Document) -> list[str]:
         assert text is not None and text.nodeValue is not None
         uris.append(text.nodeValue)
     return uris
+
+
+def test_embed__existing_attachment(tmp_path: Path) -> None:
+    # "zzz.txt" sorts after "factur-x.xml" in the embedded files name tree.
+    writer = PdfWriter()
+    writer.add_blank_page(595, 842)
+    writer.xmp_metadata = _XMP_WITHOUT_SCHEMAS.encode("utf-8")
+    writer.add_attachment("zzz.txt", b"other")
+    pdf_path = tmp_path / "input.pdf"
+    writer.write(pdf_path)
+
+    pdf = PdfReader(
+        BytesIO(
+            embed_invoice_in_pdf(
+                pdf_path,
+                en16931_einfach(),
+                relationship=FileRelationship.SOURCE,
+            )
+        )
+    )
+
+    by_name = {a.name: a for a in pdf.attachment_list}
+    assert set(by_name) == {"factur-x.xml", "zzz.txt"}
+    facturx = by_name["factur-x.xml"]
+    assert facturx.subtype == "/text/xml"
+    assert facturx.alternative_name == "factur-x.xml"
+    assert facturx.associated_file_relationship == "/Source"
+    other = by_name["zzz.txt"]
+    assert other.subtype is None
+    assert "/UF" not in other.pdf_object
+    assert "/AFRelationship" not in other.pdf_object
+    af = pdf.root_object["/AF"]
+    assert isinstance(af, ArrayObject)
+    assert [ref.get_object() for ref in af] == [facturx.pdf_object]

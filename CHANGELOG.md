@@ -7,6 +7,11 @@ PyCheval adheres to [semantic versioning](https://semver.org/).
 ### Fixed
 
 - Raise a `PDFParseError` on some invalid PDFs.
+- Fix `extract_facturx_from_pdf()` hanging when the first embedded file
+  in the PDF is not the Factur-X XML file.
+- Fix `embed_invoice_in_pdf()` and `embed_facturx_file_in_pdf()` marking
+  the wrong attachment as the Factur-X file if the PDF already contained
+  attachments with names sorting after `factur-x.xml`.
 
 ## 0.4.0 – 2026-11-16
 

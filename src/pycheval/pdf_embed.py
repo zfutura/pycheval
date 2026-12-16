@@ -9,8 +9,6 @@ from xml.dom.minidom import Document, Element, parseString
 from pypdf import PdfWriter
 from pypdf.generic import (
     ArrayObject,
-    DictionaryObject,
-    IndirectObject,
     NameObject,
     create_string_object,
 )
@@ -211,44 +209,23 @@ def _find_extension_schema_bag(doc: Document) -> Element | None:
 def _add_attachment(
     writer: PdfWriter, xml_data: str, relationship: FileRelationship
 ) -> None:
-    writer.add_attachment(
+    # pypdf keeps the names array sorted, so the new attachment is not
+    # necessarily the last one. Use the returned object instead of
+    # looking it up.
+    attachment = writer.add_attachment(
         filename=FACTURX_FILENAME, data=xml_data.encode("utf-8")
     )
-    attachment = list(writer.attachment_list)[-1]
-    attachment.pdf_object[NameObject("/UF")] = create_string_object(
-        FACTURX_FILENAME
-    )
-    attachment._embedded_file[NameObject("/Subtype")] = NameObject("/text/xml")
-
-    # Get the file specification dictionary from the names tree
-    catalog = writer._root_object
-    names_dict = catalog["/Names"]
-    assert isinstance(names_dict, DictionaryObject), (
-        f"/Names is {type(names_dict)}"
-    )
-    embedded_files = names_dict["/EmbeddedFiles"]
-    assert isinstance(embedded_files, DictionaryObject), (
-        f"/EmbeddedFiles is {type(embedded_files)}"
-    )
-    names_array = embedded_files["/Names"]
-    assert isinstance(names_array, ArrayObject), (
-        f"/Names is {type(names_array)}"
-    )
-    file_dict = names_array[-1]
-    if isinstance(file_dict, IndirectObject):
-        file_dict = file_dict.get_object()
-    assert isinstance(file_dict, DictionaryObject), (
-        f"file_dict is {type(file_dict)}"
-    )
-
+    file_dict = attachment.pdf_object
+    file_dict[NameObject("/UF")] = create_string_object(FACTURX_FILENAME)
     file_dict[NameObject("/AFRelationship")] = NameObject(
         f"/{relationship.value}"
     )
-
-    file_ref = writer._add_object(file_dict)
-    names_array[-1] = file_ref
+    attachment._embedded_file[NameObject("/Subtype")] = NameObject("/text/xml")
+    file_ref = file_dict.indirect_reference
+    assert file_ref is not None
 
     # Add the file reference to the /AF array in the catalog.
+    catalog = writer.root_object
     if NameObject("/AF") not in catalog:
         catalog[NameObject("/AF")] = ArrayObject()
     af_array = catalog[NameObject("/AF")]

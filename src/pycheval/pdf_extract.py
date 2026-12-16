@@ -35,10 +35,12 @@ def extract_facturx_from_pdf(
                     "/Root/Names/EmbeddedFiles/Names is not an array"
                 )
             )
-        while doc:
-            if doc[0] == FACTURX_FILENAME:
+        for i in range(0, len(doc) - 1, 2):
+            if doc[i] == FACTURX_FILENAME:
+                obj = doc[i + 1]
                 break
-        obj = doc[1]
+        else:
+            raise NoFacturXError(_("No Factur-X invoice found in PDF file"))
         relationship: FileRelationship | None = None
         rel_s = obj.get("/AFRelationship")
         if rel_s is not None:
