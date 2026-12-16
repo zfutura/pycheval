@@ -4,6 +4,10 @@ PyCheval adheres to [semantic versioning](https://semver.org/).
 
 ## Unreleased
 
+### Fixed
+
+- Raise a `PDFParseError` on some invalid PDFs.
+
 ## 0.4.0 – 2026-11-16
 
 ### Added

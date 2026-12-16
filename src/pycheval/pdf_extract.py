@@ -3,6 +3,7 @@ from pathlib import Path
 
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
+from pypdf.generic import ArrayObject
 
 from ._locale import setup_locale
 from .exc import NoFacturXError, PDFParseError
@@ -27,6 +28,13 @@ def extract_facturx_from_pdf(
     try:
         # TODO: Support /Kids nodes
         doc = pdf.trailer["/Root"]["/Names"]["/EmbeddedFiles"]["/Names"]  # ty: ignore[not-subscriptable]
+        if not isinstance(doc, ArrayObject):
+            raise PDFParseError(
+                _(
+                    "Invalid PDF file: "
+                    "/Root/Names/EmbeddedFiles/Names is not an array"
+                )
+            )
         while doc:
             if doc[0] == FACTURX_FILENAME:
                 break
