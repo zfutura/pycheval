@@ -28,7 +28,7 @@ jobs:
         run: uv sync --locked
       - name: Lint with ruff
         run: uv run poe lint
-      - name: Type checking with mypy
+      - name: Type checking with ty
         run: uv run poe typecheck
       - name: Test with pytest
         run: uv run poe test

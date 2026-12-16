@@ -31,10 +31,10 @@ GitHub = "https://github.com/zfutura/pycheval"
 [dependency-groups]
 dev = [
     "babel >= 2.17.0, < 3",
-    "mypy>=2.3,<2.5",
     "poethepoet >= 0.46.0",
     "pytest >= 9.0.3, < 10",
     "ruff>=0.15.16,<0.18.0",
+    "ty>=1.4.0",
 ]
 
 [tool.uv]
@@ -53,8 +53,8 @@ cmd = "pytest src"
 help = "Run unit and integration tests with pytest"
 
 [tool.poe.tasks.typecheck]
-cmd = "mypy src"
-help = "Type check the source code with mypy"
+cmd = "ty check"
+help = "Type check the source code with ty"
 
 [tool.poe.tasks.i18n-extract]
 cmd = "pybabel extract -o messages.pot src"
@@ -81,8 +81,14 @@ select = ["E", "F", "B", "I"]
 [tool.ruff.lint.isort]
 combine-as-imports = true
 
-[tool.mypy]
-strict = true
+[tool.ty.src]
+include = ["src"]
+
+[tool.ty.rules]
+unused-ignore-comment = "error"
+
+[tool.ty.terminal]
+error-on-warning = true
 
 [build-system]
 requires = ["uv_build>=0.11.19,<0.14"]
