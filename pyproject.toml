@@ -57,7 +57,17 @@ cmd = "ty check"
 help = "Type check the source code with ty"
 
 [tool.poe.tasks.i18n-extract]
-cmd = "pybabel extract -o messages.pot src"
+shell = """
+pybabel extract -o messages.pot \
+  --project=PyCheval \
+  --version="$(python -c 'from importlib.metadata import version; print(version("pycheval"))')" \
+  --msgid-bugs-address=https://github.com/zfutura/pycheval/issues \
+  --header-comment='# Translations template for PyCheval.
+# This file is distributed under the Apache License 2.0.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#' \
+  src
+"""
 help = "Extract messages for translation"
 
 [tool.poe.tasks.i18n-init]
