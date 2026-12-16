@@ -2,7 +2,7 @@
 
 PyCheval adheres to [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 0.4.1 – 2026-12-16
 
 ### Changed
 
