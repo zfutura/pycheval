@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - name: Check tag matches pyproject version
+        run: test "v$(uv version --short)" = "${GITHUB_REF_NAME}"
+      - name: Check that this is not a dev version
+        run: |
+          if [[ "$(uv version --short)" == *dev* ]]; then
+            echo "::error::Refusing to release dev version $(uv version --short)"
+            exit 1
+          fi
+      - run: uv sync --locked
+      - run: uv run poe i18n-compile
+      - run: uv build
+      - uses: actions/upload-artifact@v4
+        with: { name: dist, path: dist/ }
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: dist, path: dist/ }
+      - uses: pypa/gh-action-pypi-publish@release/v1
