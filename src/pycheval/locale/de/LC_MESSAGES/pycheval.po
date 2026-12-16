@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PyCheval-X 0.4.0\n"
 "Report-Msgid-Bugs-To: https://github.com/zfutura/pycheval/issues\n"
-"POT-Creation-Date: 2026-11-16 16:16+0100\n"
+"POT-Creation-Date: 2026-12-16 18:00+0100\n"
 "PO-Revision-Date: 2025-07-26 19:11+0200\n"
 "Last-Translator: Sebastian Rittau <sebastian.rittau@zfutura.de>\n"
 "Language: de\n"
@@ -14,7 +14,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #: src/pycheval/format.py:53
 #, python-brace-format, python-format
@@ -431,12 +431,17 @@ msgstr "Globale ID: {}"
 msgid "{id_type}: {id}"
 msgstr "{id_type}: {id}"
 
-#: src/pycheval/pdf_extract.py:26
+#: src/pycheval/pdf_extract.py:27
 #, python-brace-format
 msgid "Cannot read PDF file: {}"
 msgstr "Kann PDF-Datei nicht lesen: {}"
 
-#: src/pycheval/pdf_extract.py:40 src/pycheval/pdf_extract.py:43
+#: src/pycheval/pdf_extract.py:34
+msgid "Invalid PDF file: /Root/Names/EmbeddedFiles/Names is not an array"
+msgstr "Ungültige PDF-Datei: /Root/Names/EmbeddedFiles/Names is kein Array"
+
+#: src/pycheval/pdf_extract.py:43 src/pycheval/pdf_extract.py:50
+#: src/pycheval/pdf_extract.py:53
 msgid "No Factur-X invoice found in PDF file"
 msgstr "Keine Factur-X-Rechnung in der PDF-Datei gefunden"
 
