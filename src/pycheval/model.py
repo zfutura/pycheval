@@ -54,6 +54,12 @@ __all__ = [
     "IncludedNote",
 ]
 
+# Some gross amounts can't be split into a net amount and a tax amount that is
+# exactly the rounded product of net amount and rate. For example, there is no
+# such split for EUR 999.00 at 19 %: a net amount of 839.49 gives 998.99, a net
+# amount of 839.50 gives 999.01. The nearest splits are off by one cent.
+_TAX_ROUNDING_TOLERANCE = Decimal("0.01")
+
 
 @dataclass
 class IncludedNote:
@@ -815,14 +821,23 @@ class Tax:
             )
         if (
             self.rate_percent is not None
-            and self.basis_amount * self.rate_percent / Decimal(100)
-            != self.calculated_amount
+            and not self._calculated_amount_matches_rate(self.rate_percent)
         ):
             raise ModelError(
                 f"Calculated amount {self.calculated_amount} does not match "
                 f"basis amount {self.basis_amount} and tax rate "
                 f"{self.rate_percent}\u2009%."
             )
+
+    def _calculated_amount_matches_rate(self, rate_percent: Decimal) -> bool:
+        expected = self.basis_amount * rate_percent / Decimal(100)
+        if rate_percent == 0:
+            return expected == self.calculated_amount
+        difference = abs(expected.amount - self.calculated_amount.amount)
+        return (
+            expected.currency == self.calculated_amount.currency
+            and difference <= _TAX_ROUNDING_TOLERANCE
+        )
 
     def validate(self, profile: type[BasicWLInvoice]) -> None:
         """Validate the requirements for the given profile."""
