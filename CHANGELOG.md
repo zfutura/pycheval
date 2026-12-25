@@ -4,6 +4,12 @@ PyCheval adheres to [semantic versioning](https://semver.org/).
 
 ## Unreleased
 
+### Changed
+
+- For non-zero rates, accept a difference of up to 0.01 between the calculated
+  amount of a `Tax` and the rounded product of its basis amount and rate. Some
+  gross amounts have no split into net and tax without such a difference.
+
 ## 0.4.1 – 2026-12-16
 
 ### Changed

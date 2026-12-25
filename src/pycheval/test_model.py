@@ -15,7 +15,7 @@ from .model import (
 )
 from .money import Money
 from .quantities import QuantityCode
-from .type_codes import DocumentTypeCode
+from .type_codes import DocumentTypeCode, TaxCategoryCode
 
 
 class TestValidateMinimumInvoices:
@@ -47,6 +47,57 @@ class TestLineItemGrossPrice:
         with pytest.raises(ModelError):
             _line_item(
                 gross_allowance_or_charge=LineAllowance(Money("0.10", "EUR"))
+            )
+
+
+class TestTaxCalculatedAmount:
+    @pytest.mark.parametrize(
+        "basis, calculated",
+        [
+            ("839.49", "159.50"),  # exact
+            ("839.49", "159.51"),  # EUR 999.00 gross, no exact split exists
+            ("839.50", "159.50"),  # also EUR 999.00 gross
+            ("-839.49", "-159.51"),
+        ],
+    )
+    def test_rounding_difference_is_accepted(
+        self, basis: str, calculated: str
+    ) -> None:
+        tax = Tax(
+            calculated_amount=Money(calculated, "EUR"),
+            basis_amount=Money(basis, "EUR"),
+            rate_percent=Decimal(19),
+        )
+        assert tax.calculated_amount == Money(calculated, "EUR")
+
+    @pytest.mark.parametrize(
+        "calculated, currency",
+        [
+            ("159.48", "EUR"),
+            ("159.52", "EUR"),
+            ("-159.50", "EUR"),
+            ("0.00", "EUR"),
+            ("159.50", "USD"),
+        ],
+    )
+    def test_wrong_amount_is_rejected(
+        self, calculated: str, currency: str
+    ) -> None:
+        with pytest.raises(ModelError, match="does not match"):
+            Tax(
+                calculated_amount=Money(calculated, currency),
+                basis_amount=Money("839.49", "EUR"),
+                rate_percent=Decimal(19),
+            )
+
+    @pytest.mark.parametrize("calculated", ["0.01", "-0.01"])
+    def test_zero_rate_allows_no_difference(self, calculated: str) -> None:
+        with pytest.raises(ModelError, match="does not match"):
+            Tax(
+                calculated_amount=Money(calculated, "EUR"),
+                basis_amount=Money("100.00", "EUR"),
+                rate_percent=Decimal(0),
+                category_code=TaxCategoryCode.EXEMPT,
             )
 
 
