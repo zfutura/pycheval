@@ -4,6 +4,11 @@ PyCheval adheres to [semantic versioning](https://semver.org/).
 
 ## Unreleased
 
+### Fixed
+
+- `format_invoice_as_text()` also shows the receiver accounting IDs of invoices
+  without a despatch advice ID.
+
 ## 0.4.1 – 2026-12-16
 
 ### Changed

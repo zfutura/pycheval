@@ -167,7 +167,7 @@ def _format_references(invoice: MinimumInvoice) -> str:
         lines.append(
             _("Receiving Advice ID: {}").format(invoice.receiving_advice_id)
         )
-    if isinstance(invoice, BasicWLInvoice) and invoice.despatch_advice_id:
+    if isinstance(invoice, BasicWLInvoice):
         for id in invoice.receiver_accounting_ids:
             lines.append(_("Receiver Accounting ID: {}").format(id))
     if isinstance(invoice, EN16931Invoice):
